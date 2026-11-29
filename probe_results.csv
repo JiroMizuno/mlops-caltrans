@@ -1,0 +1,31 @@
+index,name,route,url,playlist_ok,is_master,variant_resolution,variant_bandwidth,variant_frame_rate,target_duration_s,segments_in_playlist,has_program_date_time,video_ok,width,height,fps_reported,fps_measured,frames_read,mean_brightness,error,frame_path
+1,I-110 : (196) Avenue 26 Off Ramp,I-110,https://wzmedia.dot.ca.gov/D7/CCTV-196.stream/playlist.m3u8,True,True,1280x720,123766,,11,3,False,True,1280,720,15.0,15.0,435,102.4,,probe_frames/1_I-110.jpg
+2,I-5 : (2) Slauson Ave,I-5,https://wzmedia.dot.ca.gov/D7/CCTV-2.stream/playlist.m3u8,False,False,,,,,0,False,False,0,0,0.0,0.0,0,0.0,"ValueError: not an HLS playlist (HTTP 404, ?): ''",
+17,I-5 : (17) South of I-10,I-5,https://wzmedia.dot.ca.gov/D7/CCTV-17.stream/playlist.m3u8,False,False,,,,,0,False,False,0,0,0.0,0.0,0,0.0,"ValueError: not an HLS playlist (HTTP 404, ?): ''",
+25,I-5 : (25) Meadowdale,I-5,https://wzmedia.dot.ca.gov/D7/CCTV-25.stream/playlist.m3u8,True,True,1280x720,219960,,14,3,False,True,1280,720,15.0,15.0,414,69.8,,probe_frames/25_I-5.jpg
+27,I-5 : (27) North of SR-2,I-5,https://wzmedia.dot.ca.gov/D7/CCTV-27.stream/playlist.m3u8,False,False,,,,,0,False,False,0,0,0.0,0.0,0,0.0,"ValueError: not an HLS playlist (HTTP 404, ?): ''",
+31,I-5 : (31) Zoo Drive,I-5,https://wzmedia.dot.ca.gov/D7/CCTV-31.stream/playlist.m3u8,True,True,768x432,201943,,14,3,False,True,768,432,15.0,15.0,416,83.9,,probe_frames/31_I-5.jpg
+37,I-5 : (37) Olive,I-5,https://wzmedia.dot.ca.gov/D7/CCTV-37.stream/playlist.m3u8,False,False,,,,,0,False,False,0,0,0.0,0.0,0,0.0,"ValueError: not an HLS playlist (HTTP 404, ?): ''",
+40,I-5 : (40) North of Burbank Blvd,I-5,https://wzmedia.dot.ca.gov/D7/CCTV-40.stream/playlist.m3u8,True,True,1280x720,130140,,17,1,False,True,1280,720,15.0,15.0,750,82.3,,probe_frames/40_I-5.jpg
+41,I-5 : (41) San Fernando On-Ramp,I-5,https://wzmedia.dot.ca.gov/D7/CCTV-41.stream/playlist.m3u8,True,True,1280x720,267712,,17,3,False,True,1280,720,30.0,30.0,750,63.2,,probe_frames/41_I-5.jpg
+42,I-5 : (42) Buena Vista,I-5,https://wzmedia.dot.ca.gov/D7/CCTV-42.stream/playlist.m3u8,False,False,,,,,0,False,False,0,0,0.0,0.0,0,0.0,"ValueError: not an HLS playlist (HTTP 404, ?): ''",
+68,SR-118 : (68) East of SR-118 Connector,SR-118,https://wzmedia.dot.ca.gov/D7/CCTV-68.stream/playlist.m3u8,False,False,,,,,0,False,False,0,0,0.0,0.0,0,0.0,"ValueError: not an HLS playlist (HTTP 404, ?): ''",
+97,SR-170 : (97) Oxnard St,SR-170,https://wzmedia.dot.ca.gov/D7/CCTV-097.stream/playlist.m3u8,True,True,1280x720,899586,,13,3,False,True,1280,720,15.0,15.0,419,62.7,,probe_frames/97_SR-170.jpg
+98,SR-170 : (98) North of  Roscoe Blvd,SR-170,https://wzmedia.dot.ca.gov/D7/CCTV-098.stream/playlist.m3u8,True,True,1280x720,892431,,13,3,False,True,1280,720,15.0,15.0,419,73.6,,probe_frames/98_SR-170.jpg
+101,I-10 : (101) Mcclure West,I-10,https://wzmedia.dot.ca.gov/D7/CCTV-101.stream/playlist.m3u8,True,True,1280x720,244243,,14,3,False,True,1280,720,15.0,15.0,418,78.5,,probe_frames/101_I-10.jpg
+102,I-10 : (102) Mcclure East,I-10,https://wzmedia.dot.ca.gov/D7/CCTV-102.stream/playlist.m3u8,False,False,,,,,0,False,False,0,0,0.0,0.0,0,0.0,"ValueError: not an HLS playlist (HTTP 404, ?): ''",
+134,I-10 : (134) Eastern Ave,I-10,https://wzmedia.dot.ca.gov/D7/CCTV-134.stream/playlist.m3u8,False,False,,,,,0,False,False,0,0,0.0,0.0,0,0.0,"ValueError: not an HLS playlist (HTTP 404, ?): ''",
+135,I-710 : (135) South of I-10,I-710,https://wzmedia.dot.ca.gov/D7/CCTV-135.stream/playlist.m3u8,False,False,,,,,0,False,False,0,0,0.0,0.0,0,0.0,"ValueError: not an HLS playlist (HTTP 404, ?): ''",
+136,I-10 : (136) Fremont Ave,I-10,https://wzmedia.dot.ca.gov/D7/CCTV-136.stream/playlist.m3u8,True,True,768x432,202904,,10,3,False,True,768,432,15.0,15.0,414,74.7,,probe_frames/136_I-10.jpg
+149,SR-60 : (149) Rosemead Blvd,SR-60,https://wzmedia.dot.ca.gov/D7/CCTV-149.stream/playlist.m3u8,False,False,,,,,0,False,False,0,0,0.0,0.0,0,0.0,"ValueError: not an HLS playlist (HTTP 404, ?): ''",
+150,SR-60 : (150) West of Santa Anita,SR-60,https://wzmedia.dot.ca.gov/D7/CCTV-150.stream/playlist.m3u8,False,False,,,,,0,False,False,0,0,0.0,0.0,0,0.0,"ValueError: not an HLS playlist (HTTP 404, ?): ''",
+156,US-101 : (156) East Fourth St,US-101,https://wzmedia.dot.ca.gov/D7/CCTV-156.stream/playlist.m3u8,False,False,,,,,0,False,False,0,0,0.0,0.0,0,0.0,"ValueError: not an HLS playlist (HTTP 404, ?): ''",
+220,SR-1 : (220) Crenshaw Blvd,SR-1,https://wzmedia.dot.ca.gov/D7/CCTV-220.stream/playlist.m3u8,True,True,1280x720,380819,,13,3,False,True,1280,720,15.0,14.99,419,79.8,,probe_frames/220_SR-1.jpg
+221,SR-213 : (221) Summerland Ave,SR-213,https://wzmedia.dot.ca.gov/D7/CCTV-221.stream/playlist.m3u8,False,False,,,,,0,False,False,0,0,0.0,0.0,0,0.0,"ValueError: not an HLS playlist (HTTP 404, ?): ''",
+222,SR-107 : (222) Carson Blvd,SR-107,https://wzmedia.dot.ca.gov/D7/CCTV-222.stream/playlist.m3u8,True,True,1280x720,242539,,10,1,False,True,1280,720,15.0,15.0,419,82.1,,probe_frames/222_SR-107.jpg
+223,SR-107 : (223) Torrance Blvd,SR-107,https://wzmedia.dot.ca.gov/D7/CCTV-223.stream/playlist.m3u8,True,True,1280x720,372089,,13,3,False,True,1280,720,15.0,14.99,419,102.8,,probe_frames/223_SR-107.jpg
+224,SR-1 : (224) Hawthorne Blvd,SR-1,https://wzmedia.dot.ca.gov/D7/CCTV-224.stream/playlist.m3u8,False,False,,,,,0,False,False,0,0,0.0,0.0,0,0.0,"ValueError: not an HLS playlist (HTTP 404, ?): ''",
+225,SR-1 : (225) Aviation Blvd,SR-1,https://wzmedia.dot.ca.gov/D7/CCTV-225.stream/playlist.m3u8,False,False,,,,,0,False,False,0,0,0.0,0.0,0,0.0,"ValueError: not an HLS playlist (HTTP 404, ?): ''",
+226,SR-1 : (226) Manhattan Beach Blvd,SR-1,https://wzmedia.dot.ca.gov/D7/CCTV-226.stream/playlist.m3u8,False,False,,,,,0,False,False,0,0,0.0,0.0,0,0.0,"ValueError: not an HLS playlist (HTTP 404, ?): ''",
+227,SR-1 : (227) El Segundo Ave,SR-1,https://wzmedia.dot.ca.gov/D7/CCTV-227.stream/playlist.m3u8,False,False,,,,,0,False,False,0,0,0.0,0.0,0,0.0,"ValueError: not an HLS playlist (HTTP 404, ?): ''",
+252,SR-91 : (252) East of Avalon Blvd,SR-91,https://wzmedia.dot.ca.gov/D7/CCTV-252.stream/playlist.m3u8,False,False,,,,,0,False,False,0,0,0.0,0.0,0,0.0,"ValueError: not an HLS playlist (HTTP 404, ?): ''",
