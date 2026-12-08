@@ -1,1 +1,10 @@
 /probe_frames
+# Terraform
+.terraform/
+*.tfvars
+*.tfstate
+*.tfstate.*
+crash.log
+*.tfplan
+backend.hcl        # real bucket name stays out of the public repo
+*.auto.tfvars
