@@ -6,5 +6,32 @@
 *.tfstate.*
 crash.log
 *.tfplan
-backend.hcl        # real bucket name stays out of the public repo
+*tfplan
+backend.hcl
 *.auto.tfvars
+crash.log
+crash.*.log
+
+# Credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+kubeconfig*
+k3s.yaml
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.ipynb_checkpoints/
+
+# Model weights and run output (these belong in S3 / MLflow)
+*.pt
+*.onnx
+runs/
+mlruns/
+
+# Downloads
+*.zip
