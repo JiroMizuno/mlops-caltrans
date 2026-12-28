@@ -12,6 +12,7 @@ backend.hcl
 crash.log
 crash.*.log
 
+
 # Credentials
 .env
 .env.*
