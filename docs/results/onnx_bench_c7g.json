@@ -1,0 +1,184 @@
+{
+  "label": "c7g.large",
+  "machine": "aarch64",
+  "onnxruntime": "1.32.0",
+  "seconds_per_config": 90,
+  "results": [
+    {
+      "model": "yolo26n_288x480",
+      "workers x threads": "1 x 2",
+      "precision": "fp32",
+      "pre_p50_ms": 0.7,
+      "infer_p50_ms": 32.6,
+      "infer_p95_ms": 32.9,
+      "node_fps": 29.9,
+      "cameras": 2.4,
+      "vehicles_found": 14
+    },
+    {
+      "model": "yolo26n_288x480",
+      "workers x threads": "1 x 2",
+      "precision": "bf16",
+      "pre_p50_ms": 0.7,
+      "infer_p50_ms": 32.6,
+      "infer_p95_ms": 32.8,
+      "node_fps": 30.0,
+      "cameras": 2.4,
+      "vehicles_found": 14
+    },
+    {
+      "model": "yolo26n_288x480",
+      "workers x threads": "2 x 1",
+      "precision": "fp32",
+      "pre_p50_ms": 0.7,
+      "infer_p50_ms": 60.5,
+      "infer_p95_ms": 60.8,
+      "node_fps": 32.6,
+      "cameras": 2.6,
+      "vehicles_found": 14
+    },
+    {
+      "model": "yolo26n_288x480",
+      "workers x threads": "2 x 1",
+      "precision": "bf16",
+      "pre_p50_ms": 0.7,
+      "infer_p50_ms": 60.5,
+      "infer_p95_ms": 60.8,
+      "node_fps": 32.6,
+      "cameras": 2.6,
+      "vehicles_found": 14
+    },
+    {
+      "model": "yolo26n_384x640",
+      "workers x threads": "1 x 2",
+      "precision": "fp32",
+      "pre_p50_ms": 1.0,
+      "infer_p50_ms": 55.5,
+      "infer_p95_ms": 55.8,
+      "node_fps": 17.7,
+      "cameras": 1.4,
+      "vehicles_found": 18
+    },
+    {
+      "model": "yolo26n_384x640",
+      "workers x threads": "1 x 2",
+      "precision": "bf16",
+      "pre_p50_ms": 1.0,
+      "infer_p50_ms": 55.5,
+      "infer_p95_ms": 55.9,
+      "node_fps": 17.7,
+      "cameras": 1.4,
+      "vehicles_found": 18
+    },
+    {
+      "model": "yolo26n_384x640",
+      "workers x threads": "2 x 1",
+      "precision": "fp32",
+      "pre_p50_ms": 1.0,
+      "infer_p50_ms": 106.7,
+      "infer_p95_ms": 107.8,
+      "node_fps": 18.5,
+      "cameras": 1.5,
+      "vehicles_found": 18
+    },
+    {
+      "model": "yolo26n_384x640",
+      "workers x threads": "2 x 1",
+      "precision": "bf16",
+      "pre_p50_ms": 1.0,
+      "infer_p50_ms": 106.8,
+      "infer_p95_ms": 107.5,
+      "node_fps": 18.5,
+      "cameras": 1.5,
+      "vehicles_found": 18
+    },
+    {
+      "model": "yolo26n_480x480",
+      "workers x threads": "1 x 2",
+      "precision": "fp32",
+      "pre_p50_ms": 0.9,
+      "infer_p50_ms": 53.5,
+      "infer_p95_ms": 53.8,
+      "node_fps": 18.3,
+      "cameras": 1.5,
+      "vehicles_found": 13
+    },
+    {
+      "model": "yolo26n_480x480",
+      "workers x threads": "1 x 2",
+      "precision": "bf16",
+      "pre_p50_ms": 0.9,
+      "infer_p50_ms": 53.5,
+      "infer_p95_ms": 53.7,
+      "node_fps": 18.2,
+      "cameras": 1.5,
+      "vehicles_found": 13
+    },
+    {
+      "model": "yolo26n_480x480",
+      "workers x threads": "2 x 1",
+      "precision": "fp32",
+      "pre_p50_ms": 0.9,
+      "infer_p50_ms": 100.9,
+      "infer_p95_ms": 101.4,
+      "node_fps": 19.6,
+      "cameras": 1.6,
+      "vehicles_found": 13
+    },
+    {
+      "model": "yolo26n_480x480",
+      "workers x threads": "2 x 1",
+      "precision": "bf16",
+      "pre_p50_ms": 0.9,
+      "infer_p50_ms": 100.6,
+      "infer_p95_ms": 101.0,
+      "node_fps": 19.7,
+      "cameras": 1.6,
+      "vehicles_found": 13
+    },
+    {
+      "model": "yolo26n_640x640",
+      "workers x threads": "1 x 2",
+      "precision": "fp32",
+      "pre_p50_ms": 1.4,
+      "infer_p50_ms": 92.0,
+      "infer_p95_ms": 92.7,
+      "node_fps": 10.7,
+      "cameras": 0.9,
+      "vehicles_found": 21
+    },
+    {
+      "model": "yolo26n_640x640",
+      "workers x threads": "1 x 2",
+      "precision": "bf16",
+      "pre_p50_ms": 1.4,
+      "infer_p50_ms": 92.7,
+      "infer_p95_ms": 93.8,
+      "node_fps": 10.6,
+      "cameras": 0.8,
+      "vehicles_found": 21
+    },
+    {
+      "model": "yolo26n_640x640",
+      "workers x threads": "2 x 1",
+      "precision": "fp32",
+      "pre_p50_ms": 1.4,
+      "infer_p50_ms": 179.5,
+      "infer_p95_ms": 180.6,
+      "node_fps": 11.0,
+      "cameras": 0.9,
+      "vehicles_found": 21
+    },
+    {
+      "model": "yolo26n_640x640",
+      "workers x threads": "2 x 1",
+      "precision": "bf16",
+      "pre_p50_ms": 1.4,
+      "infer_p50_ms": 179.7,
+      "infer_p95_ms": 180.5,
+      "node_fps": 11.0,
+      "cameras": 0.9,
+      "vehicles_found": 21
+    }
+  ]
+}

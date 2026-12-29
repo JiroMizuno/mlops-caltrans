@@ -12,6 +12,8 @@ backend.hcl
 crash.log
 crash.*.log
 
+# probe frame frames
+scripts/probe_info
 
 # Credentials
 .env
@@ -33,6 +35,7 @@ __pycache__/
 *.onnx
 runs/
 mlruns/
+bench_out/
 
 # Downloads
 *.zip
