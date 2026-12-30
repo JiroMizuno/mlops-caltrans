@@ -27,6 +27,7 @@ k3s.yaml
 # Python
 __pycache__/
 *.pyc
+*.egg-info/
 .venv/
 .ipynb_checkpoints/
 
@@ -39,3 +40,6 @@ bench_out/
 
 # Downloads
 *.zip
+
+
+*.patch

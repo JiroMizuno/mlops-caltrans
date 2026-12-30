@@ -1,0 +1,19 @@
+# Level 3 · Aware
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "traffic-harvester"
+version = "0.1.0"
+description = "Samples still frames from Caltrans cameras into S3"
+requires-python = ">=3.11"
+dependencies = [
+    "av>=14",
+    "boto3>=1.35",
+    "pillow>=10",
+    "requests>=2.31",
+]
+
+[project.optional-dependencies]
+dev = ["numpy", "pytest>=8"]
