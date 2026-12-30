@@ -1,4 +1,4 @@
-/probe_frames
+probe_frames/
 # Terraform
 .terraform/
 *.tfvars

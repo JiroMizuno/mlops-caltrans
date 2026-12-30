@@ -13,3 +13,13 @@ output "ecr_repository_urls" {
   description = "Image name => ECR URL."
   value       = module.ecr.repository_urls
 }
+
+output "frames_bucket" {
+  description = "Harvested camera frames; expire after 30 days."
+  value       = module.s3.bucket_names["frames"]
+}
+
+output "artifacts_bucket" {
+  description = "Datasets, models, MLflow and Argo artifacts, backups."
+  value       = module.s3.bucket_names["artifacts"]
+}
