@@ -19,7 +19,4 @@ terraform {
     }
   }
 
-  # No backend block here on purpose: the first apply runs on LOCAL state,
-  # because the bucket that will hold the state doesn't exist yet.
-  # Step 4 adds backend.tf and runs `terraform init -migrate-state`.
 }
