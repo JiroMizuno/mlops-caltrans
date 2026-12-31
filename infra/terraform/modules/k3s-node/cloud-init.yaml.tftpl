@@ -1,0 +1,100 @@
+#cloud-config
+# Level 2 · Fluent
+# First boot of a k3s node. Runs once per instance, so changing this file means a new
+# instance. Any process on the node can read it back, so it must never hold a secret.
+
+write_files:
+  # --- 1. k3s settings, filled in from control.tf ---
+  - path: /etc/rancher/k3s/config.yaml
+    permissions: "0600"
+    content: |
+      ${indent(6, k3s_config)}
+
+  # --- 2. ECR login ---
+  # Which images need an ECR login. Both this file and the plugin sit in k3s's default
+  # locations, so no extra flags are needed.
+  - path: /var/lib/rancher/credentialprovider/config.yaml
+    permissions: "0644"
+    content: |
+      apiVersion: kubelet.config.k8s.io/v1
+      kind: CredentialProviderConfig
+      providers:
+        - name: ecr-credential-provider
+          matchImages: ["*.dkr.ecr.*.amazonaws.com"]
+          defaultCacheDuration: "0"
+          apiVersion: credentialprovider.kubelet.k8s.io/v1
+
+  # --- 3. The boot script ---
+  - path: /usr/local/sbin/bootstrap-node.sh
+    permissions: "0700"
+    content: |
+      #!/usr/bin/env bash
+      # Stops at the first error, so a half-configured node never joins the cluster.
+      set -euo pipefail
+
+      REGION="${region}"
+      TOKEN_PARAMETER="${token_parameter}"
+      TOKEN_FILE="${token_file}"
+      K3S_ROLE="${k3s_role}"
+      K3S_VERSION="${k3s_version}"
+
+      PLUGIN_URL="https://artifacts.k8s.io/binaries/cloud-provider-aws/v1.37.0/linux/arm64/ecr-credential-provider-linux-arm64"
+      PLUGIN_SHA256="dd4748d167b0167cd4a66779dbbe4964e17a29a076aaa3d2b63cfc36ae84b52c"
+      PLUGIN_PATH="/var/lib/rancher/credentialprovider/bin/ecr-credential-provider"
+
+      # Retries for 5 minutes: right after boot, the role's credentials may not be ready.
+      fetch_join_token() {
+        local token
+        for _ in $(seq 1 30); do
+          if token=$(aws ssm get-parameter --region "$REGION" --name "$TOKEN_PARAMETER" \
+              --with-decryption --query Parameter.Value --output text); then
+            (umask 077 && printf '%s' "$token" > "$TOKEN_FILE")
+            return 0
+          fi
+          sleep 10
+        done
+        echo "could not read $TOKEN_PARAMETER from SSM" >&2
+        return 1
+      }
+
+      # DECISION: checksum pinned here. The plugin runs as root and handles the ECR login.
+      install_ecr_plugin() {
+        mkdir -p "$(dirname "$PLUGIN_PATH")"
+        curl -fsSL --retry 5 --retry-all-errors -o "$PLUGIN_PATH" "$PLUGIN_URL"
+        echo "$PLUGIN_SHA256  $PLUGIN_PATH" | sha256sum --check --quiet
+        chmod 0755 "$PLUGIN_PATH"
+      }
+
+      # DECISION: installer taken from the same release tag, not get.k3s.io, which
+      # changes over time. The installer checks the k3s binary's checksum itself.
+      # The SELinux package is skipped: Amazon Linux 2023 runs SELinux in permissive
+      # mode, and the installer would pick a package built for RHEL 8.
+      install_k3s() {
+        curl -fsSL --retry 5 --retry-all-errors -o /tmp/install-k3s.sh \
+          "https://raw.githubusercontent.com/k3s-io/k3s/$${K3S_VERSION/+/%2B}/install.sh"
+        INSTALL_K3S_VERSION="$K3S_VERSION" INSTALL_K3S_EXEC="$K3S_ROLE" \
+          INSTALL_K3S_SKIP_SELINUX_RPM=true sh /tmp/install-k3s.sh
+      }
+
+      main() {
+        fetch_join_token
+        install_ecr_plugin
+        install_k3s # last, because it starts k3s with whatever is on disk
+      }
+
+      main
+
+%{ if k3s_role == "server" ~}
+  # --- 4. Shortcut: "k get nodes" ---
+  # A script, not an alias, because Session Manager's shell doesn't load alias files.
+  # Still goes through sudo, so the cluster's admin file stays readable by root only.
+  - path: /usr/local/bin/k
+    permissions: "0755"
+    content: |
+      #!/bin/sh
+      exec sudo /usr/local/bin/k3s kubectl "$@"
+
+%{ endif ~}
+# --- 5. Run it ---
+runcmd:
+  - [/usr/local/sbin/bootstrap-node.sh]

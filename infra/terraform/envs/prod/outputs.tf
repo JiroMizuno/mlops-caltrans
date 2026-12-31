@@ -23,3 +23,8 @@ output "artifacts_bucket" {
   description = "Datasets, models, MLflow and Argo artifacts, backups."
   value       = module.s3.bucket_names["artifacts"]
 }
+
+output "control_instance_id" {
+  description = "Target for aws ssm start-session."
+  value       = aws_instance.control.id
+}
