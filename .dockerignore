@@ -1,0 +1,8 @@
+# Block everything, then allow what an image needs. The build context is the repo root,
+# which on the laptop also holds .env, .tfvars and Terraform files.
+*
+!libs
+!services/*/pyproject.toml
+!services/*/src
+**/__pycache__
+**/*.egg-info
