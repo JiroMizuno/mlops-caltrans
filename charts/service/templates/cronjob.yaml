@@ -8,7 +8,10 @@ metadata:
 spec:
   schedule: {{ .Values.schedule | quote }}
   suspend: {{ .Values.suspend }}
-  concurrencyPolicy: Forbid # never two runs at once
+  # DECISION: Replace, not Forbid. If the spot server dies mid-run, that run never ends, and
+  # Forbid would then block every later one. Runs can't overlap: maxRunSeconds is shorter
+  # than the schedule.
+  concurrencyPolicy: Replace 
   successfulJobsHistoryLimit: 1
   failedJobsHistoryLimit: 3
   jobTemplate:
