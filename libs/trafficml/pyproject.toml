@@ -1,0 +1,18 @@
+# Level 3 · Aware
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "trafficml"
+version = "0.1.0"
+description = "Code shared by our services: camera list, HLS reader, model loader"
+requires-python = ">=3.11"
+# DECISION: the base package needs nothing, so the web image doesn't carry a video decoder.
+# Each service asks for the parts it uses, for example trafficml[hls,model].
+dependencies = []
+
+[project.optional-dependencies]
+hls = ["av>=14", "numpy>=2", "requests>=2.31"]
+model = ["boto3>=1.35"]
+dev = ["pytest>=8"]
