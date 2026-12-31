@@ -62,6 +62,15 @@ resource "aws_autoscaling_group" "inference" {
         # A number, not "$Latest", so Terraform sees each change and starts a refresh.
         version = module.inference_node.launch_template_version
       }
+      # DECISION: two server types, not one. On Dec 31, no zone had a spare c7g.large for
+      # several minutes, so there was no inference node. m7g.large has the same Graviton3
+      # CPU and more memory, so the benchmark should still hold.
+      override {
+        instance_type = "c7g.large"
+      }
+      override {
+        instance_type = "m7g.large"
+      }
     }
   }
 
