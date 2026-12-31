@@ -1,7 +1,6 @@
 # The harvester as a CronJob: one run every 10 minutes, then exit.
 
-# DECISION: starts suspended. The laptop still runs the same job, and two schedules would
-# store near-duplicate frames. Set to false when the laptop's schedule is deleted.
+# Set to true to pause collecting without removing anything.
 suspend: false
 
 schedule: "*/10 * * * *"
