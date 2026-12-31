@@ -1,0 +1,7 @@
+# Level 2 · Fluent
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: cloudflared
+  labels:
+    pod-security.kubernetes.io/enforce: restricted

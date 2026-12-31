@@ -1,0 +1,55 @@
+{{- /* Level 2 · Fluent */ -}}
+{{- if .Values.schedule }}
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: {{ .Release.Name }}
+  labels: {{- include "service.labels" . | nindent 4 }}
+spec:
+  schedule: {{ .Values.schedule | quote }}
+  suspend: {{ .Values.suspend }}
+  concurrencyPolicy: Forbid # never two runs at once
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 0 # the next run is minutes away, so a retry would only pile up
+      activeDeadlineSeconds: {{ .Values.maxRunSeconds }}
+      template:
+        metadata:
+          labels: {{- include "service.labels" . | nindent 12 }}
+        spec:
+          restartPolicy: Never
+          # Our services never call the Kubernetes API, so they get no login for it.
+          automountServiceAccountToken: false
+          nodeSelector:
+            node-role: {{ required "nodeRole is required" .Values.nodeRole }}
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: {{ .Values.runAsUser }}
+            fsGroup: {{ .Values.runAsUser }}
+            seccompProfile: { type: RuntimeDefault }
+          containers:
+            - name: {{ .Release.Name }}
+              image: {{ include "service.image" . | quote }}
+              env:
+                {{- range $name, $value := .Values.env }}
+                - name: {{ $name }}
+                  value: {{ $value | quote }}
+                {{- end }}
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities: { drop: [ALL] }
+              resources: {{- toYaml .Values.resources | nindent 16 }}
+              {{- with .Values.scratchDir }}
+              volumeMounts:
+                - name: scratch
+                  mountPath: {{ . }}
+              {{- end }}
+          {{- if .Values.scratchDir }}
+          volumes:
+            - name: scratch
+              emptyDir: {}
+          {{- end }}
+{{- end }}

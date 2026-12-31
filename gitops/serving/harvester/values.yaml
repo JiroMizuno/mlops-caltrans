@@ -1,0 +1,21 @@
+# The harvester as a CronJob: one run every 10 minutes, then exit.
+
+# DECISION: starts suspended. The laptop still runs the same job, and two schedules would
+# store near-duplicate frames. Set to false when the laptop's schedule is deleted.
+suspend: true
+
+schedule: "*/10 * * * *"
+maxRunSeconds: 480 # same limit as on the laptop: a stuck run ends before the next one
+
+nodeRole: inference # the only node whose IAM role may pull this image and write frames
+
+env:
+  HARVEST_BUCKET: traffic-mlops-frames-79f6e45f
+  AWS_DEFAULT_REGION: ap-northeast-1
+
+# The image is built to write here (HARVEST_SPOOL_DIR). Everything else is read-only.
+scratchDir: /spool
+
+resources:
+  requests: { cpu: 100m, memory: 128Mi }
+  limits: { memory: 512Mi }

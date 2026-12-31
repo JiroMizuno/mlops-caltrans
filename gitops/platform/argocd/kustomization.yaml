@@ -1,0 +1,54 @@
+# Level 2 · Fluent
+# ArgoCD itself: the official release plus our changes. bootstrap.sh installs it from this
+# folder, and afterwards ArgoCD keeps itself in line with the same folder.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: argocd
+
+resources:
+  # DECISION: pinned to the commit of v3.6.7, because a tag can be moved. 3.6 is tested
+  # with Kubernetes 1.34 to 1.37; the cluster runs 1.36.
+  - https://raw.githubusercontent.com/argoproj/argo-cd/803c55c4f03d8800ec228b9c24dd302c23df2ec1/manifests/install.yaml
+
+# DECISION: not used here, so zero pods. Dex is for single sign-on (Cloudflare Access does
+# that), notifications sends messages. The ApplicationSet controller must stay: serving.yaml
+# needs it.
+replicas:
+  - { name: argocd-dex-server, count: 0 }
+  - { name: argocd-notifications-controller, count: 0 }
+
+patches:
+  # Plain HTTP inside the cluster. Cloudflare handles HTTPS; with this off, ArgoCD would
+  # redirect every request to HTTPS and the browser would loop.
+  - target: { kind: ConfigMap, name: argocd-cmd-params-cm }
+    patch: |
+      - op: add
+        path: /data
+        value: { server.insecure: "true" }
+
+  # DECISION: everything on the control node. The inference node is a spot server and its
+  # CPU is reserved for the model.
+  - target: { kind: Deployment|StatefulSet }
+    patch: |
+      - op: add
+        path: /spec/template/spec/nodeSelector/node-role
+        value: control
+
+  # DECISION: memory limits, because this 4 GB node also runs the k3s API server. Without
+  # them, one large render could take the whole cluster down. No CPU limits: they would
+  # only slow syncs.
+  - target: { name: argocd-application-controller|argocd-repo-server, kind: Deployment|StatefulSet }
+    patch: |
+      - op: add
+        path: /spec/template/spec/containers/0/resources
+        value: { requests: { cpu: 50m, memory: 256Mi }, limits: { memory: 768Mi } }
+  - target: { kind: Deployment, name: argocd-server|argocd-applicationset-controller }
+    patch: |
+      - op: add
+        path: /spec/template/spec/containers/0/resources
+        value: { requests: { cpu: 20m, memory: 96Mi }, limits: { memory: 256Mi } }
+  - target: { kind: Deployment, name: argocd-redis }
+    patch: |
+      - op: add
+        path: /spec/template/spec/containers/0/resources
+        value: { requests: { cpu: 10m, memory: 32Mi }, limits: { memory: 128Mi } }

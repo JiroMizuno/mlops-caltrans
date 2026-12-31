@@ -13,6 +13,9 @@ locals {
   # control of the cluster, so it never leaves the control node. The value is put in
   # by hand, because anything Terraform creates can be read in the state file.
   agent_token_parameter = "/${var.project}/k3s/agent-token"
+
+  # Cloudflare tunnel token
+  tunnel_token_parameter = "/${var.project}/cloudflared/tunnel-token"
 }
 
 # --- Identity: who may use the role, and how EC2 receives it ----------------
@@ -120,4 +123,22 @@ resource "aws_iam_role_policy" "inference_data" {
   name   = "inference-data"
   role   = aws_iam_role.node["inference"].name
   policy = data.aws_iam_policy_document.inference_data.json
+}
+
+# --- Control node only: the Cloudflare tunnel token -------------------------
+
+data "aws_iam_policy_document" "control_secrets" {
+  # DECISION: one exact name, no "/traffic-mlops/*". Any pod on this node can use the
+  # node's role, so every parameter listed here is readable by all of them.
+  statement {
+    sid       = "ReadTunnelToken"
+    actions   = ["ssm:GetParameter"]
+    resources = ["arn:aws:ssm:${var.region}:${var.allowed_account_id}:parameter${local.tunnel_token_parameter}"]
+  }
+}
+
+resource "aws_iam_role_policy" "control_secrets" {
+  name   = "control-secrets"
+  role   = aws_iam_role.node["control"].name
+  policy = data.aws_iam_policy_document.control_secrets.json
 }

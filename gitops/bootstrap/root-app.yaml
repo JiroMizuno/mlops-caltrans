@@ -1,0 +1,20 @@
+# Level 2 · Fluent
+# The first domino: tells ArgoCD to watch gitops/apps, and everything else follows from
+# there. The only ArgoCD app applied by hand (bootstrap.sh does it).
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: root
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/JiroMizuno/mlops-caltrans.git
+    targetRevision: main
+    path: gitops/apps
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd
+  syncPolicy:
+    automated: { prune: true, selfHeal: true }
+    syncOptions: [ServerSideApply=true]

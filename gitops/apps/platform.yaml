@@ -1,0 +1,40 @@
+# Level 2 · Fluent
+# Cluster tooling: ArgoCD itself and the tunnel. Kyverno, monitoring and the rest join later.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: argocd
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/JiroMizuno/mlops-caltrans.git
+    targetRevision: main
+    path: gitops/platform/argocd
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd
+  syncPolicy:
+    # DECISION: prune is off here only. A mistake in that folder may change ArgoCD, but it
+    # can't delete parts of the tool that would have to repair it.
+    automated: { prune: false, selfHeal: true }
+    # ArgoCD's own resource definitions are too large for a normal apply.
+    syncOptions: [ServerSideApply=true]
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: cloudflared
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/JiroMizuno/mlops-caltrans.git
+    targetRevision: main
+    path: gitops/platform/cloudflared
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: cloudflared
+  syncPolicy:
+    automated: { prune: true, selfHeal: true }
+    syncOptions: [ServerSideApply=true]

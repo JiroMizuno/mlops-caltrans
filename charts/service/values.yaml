@@ -1,0 +1,16 @@
+# Level 2 · Fluent
+# Defaults. Each service overrides them in gitops/serving/<service>/values.yaml.
+
+registry: "" # DECISION: empty on purpose. ArgoCD fills it in; a render without it must fail
+images: {} # comes from gitops/serving/image-tags.yaml
+
+nodeRole: "" # control or inference: must match the role that may pull the image (iam.tf)
+env: {}
+scratchDir: "" # one writable folder, if the image needs it
+runAsUser: 10001 # the user our Dockerfiles create
+resources: {}
+
+# CronJob settings. Step 8 adds a Deployment for services that run all the time.
+schedule: ""
+suspend: false
+maxRunSeconds: 480

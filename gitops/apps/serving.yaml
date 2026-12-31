@@ -1,0 +1,50 @@
+# Level 2 · Fluent
+# One ArgoCD Application per service that runs our own image. This is where the hidden
+# registry address joins the public config.
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: serving
+  namespace: argocd
+spec:
+  goTemplate: true
+  # DECISION: a missing value is an error, not an empty string. If the cluster Secret is
+  # gone, nothing is generated and nothing that already runs is touched.
+  goTemplateOptions: ["missingkey=error"]
+
+  # Every cluster ArgoCD knows (one) times every service in the list.
+  generators:
+    - matrix:
+        generators:
+          - clusters: {} # reads the in-cluster Secret, including its annotations
+          - list:
+              elements:
+                - service: harvester # step 8 adds inference and web
+
+  template:
+    metadata:
+      name: "{{ .service }}"
+    spec:
+      project: default
+      source:
+        repoURL: https://github.com/JiroMizuno/mlops-caltrans.git
+        targetRevision: main
+        path: charts/service
+        helm:
+          releaseName: "{{ .service }}"
+          valueFiles: # a leading slash means "from the root of the repo"
+            - /gitops/serving/image-tags.yaml
+            - "/gitops/serving/{{ .service }}/values.yaml"
+          parameters:
+            - name: registry
+              value: '{{ index .metadata.annotations "traffic-mlops/ecr-registry" }}'
+      destination:
+        server: "{{ .server }}"
+        namespace: serving
+      syncPolicy:
+        automated: { prune: true, selfHeal: true }
+        syncOptions: [CreateNamespace=true, ServerSideApply=true]
+        managedNamespaceMetadata:
+          labels:
+            # Kubernetes itself refuses pods here that run as root or ask for extra rights.
+            pod-security.kubernetes.io/enforce: restricted
