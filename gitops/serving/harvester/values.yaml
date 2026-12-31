@@ -2,7 +2,7 @@
 
 # DECISION: starts suspended. The laptop still runs the same job, and two schedules would
 # store near-duplicate frames. Set to false when the laptop's schedule is deleted.
-suspend: true
+suspend: false
 
 schedule: "*/10 * * * *"
 maxRunSeconds: 480 # same limit as on the laptop: a stuck run ends before the next one
