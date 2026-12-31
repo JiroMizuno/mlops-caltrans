@@ -28,3 +28,8 @@ output "control_instance_id" {
   description = "Target for aws ssm start-session."
   value       = aws_instance.control.id
 }
+
+output "inference_asg_name" {
+  description = "Auto Scaling group that keeps the inference node running."
+  value       = aws_autoscaling_group.inference.name
+}
