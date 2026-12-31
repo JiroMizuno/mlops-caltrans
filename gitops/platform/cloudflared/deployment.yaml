@@ -1,0 +1,54 @@
+# Level 2 · Fluent
+# The only way into the cluster from the internet. It opens connections out to Cloudflare,
+# and visitors' requests come back through them, so no inbound port is needed.
+#
+# DECISION: the routes (hostname to Service) are set in the Cloudflare dashboard, not here.
+# The alternative, a config file in this folder, would publish the admin hostnames.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cloudflared
+  namespace: cloudflared
+spec:
+  # DECISION: one copy. It runs next to the services it forwards to, so if this node is down,
+  # a second copy elsewhere would have nothing to forward to.
+  replicas: 1
+  strategy:
+    rollingUpdate: { maxSurge: 1, maxUnavailable: 0 } # new one connects before the old one stops
+  selector:
+    matchLabels: { app.kubernetes.io/name: cloudflared }
+  template:
+    metadata:
+      labels: { app.kubernetes.io/name: cloudflared }
+    spec:
+      nodeSelector: { node-role: control }
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532 # the image's own "nonroot" user
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: cloudflared
+          image: docker.io/cloudflare/cloudflared:2026.12.2
+          args: [tunnel, --no-autoupdate, --metrics, "0.0.0.0:2000", run]
+          env:
+            - name: TUNNEL_TOKEN # cloudflared reads this name by itself
+              valueFrom:
+                secretKeyRef: { name: tunnel-token, key: token }
+          ports:
+            - { name: metrics, containerPort: 2000 }
+          # DECISION: two different questions. /ready asks "connected to Cloudflare?" and only
+          # holds back a rollout. /healthcheck asks "is the process alive?" and restarts it.
+          # With /ready for both, an outage at Cloudflare would restart the pod in a loop.
+          readinessProbe:
+            httpGet: { path: /ready, port: metrics }
+          livenessProbe:
+            httpGet: { path: /healthcheck, port: metrics }
+            periodSeconds: 20
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: [ALL] }
+          resources:
+            requests: { cpu: 10m, memory: 48Mi }
+            limits: { memory: 192Mi }

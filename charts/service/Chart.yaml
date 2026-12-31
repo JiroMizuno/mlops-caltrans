@@ -1,0 +1,6 @@
+# Level 2 · Fluent
+apiVersion: v2
+name: service
+description: One of our own images as a Kubernetes workload. Shared by harvester, inference and web.
+type: application
+version: 0.1.0

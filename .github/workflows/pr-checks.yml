@@ -1,0 +1,24 @@
+# Level 1 · Own it
+# Rules a pull request must pass before it can reach main. First rule: no AWS account ID.
+# The model card, ONNX hash, signature and diff-scope checks join when promotion exists.
+name: pr-checks
+
+# DECISION: no path filter. A required check that a filter skips stays "Pending" forever
+# and blocks the merge.
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  account-id:
+    name: no account ID
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Search every tracked file
+        run: python3 scripts/checks/no_account_id.py
