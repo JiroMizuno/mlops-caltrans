@@ -1,0 +1,67 @@
+/* Level 3 · Aware
+   The page borrows from the overhead signs on the roads it shows: sign green, a white inset
+   border, and Overpass, a typeface drawn from the US highway sign alphabet. */
+@font-face {
+  font-family: "Overpass";
+  src: url("/overpass-latin-wght-normal.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  --sign-green: #00664f;
+  --concrete: #dfe3e0;
+  --asphalt: #23282b;
+  --asphalt-soft: #4b5357;
+  --paint: #ffffff;
+}
+
+* { box-sizing: border-box; margin: 0; }
+
+body {
+  background: var(--concrete);
+  color: var(--asphalt);
+  font: 400 1.0625rem/1.55 "Overpass", "Helvetica Neue", Arial, "Hiragino Sans", "Noto Sans JP", "Yu Gothic", Meiryo, sans-serif;
+}
+
+/* Overpass has no Japanese letters, so those come from the visitor's system. They need more air,
+   and lines that break between phrases instead of leaving one letter on the last line. */
+:lang(ja) .about { line-height: 1.8; word-break: auto-phrase; text-wrap: pretty; }
+
+/* As wide as fits without pushing the readout below the fold. */
+main { width: min(100% - 2rem, 70rem, (100vh - 15rem) * 16 / 9); min-width: min(100% - 2rem, 34rem); margin: 1.25rem auto 3rem; }
+
+.sign {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.2rem 2rem;
+  padding: 0.95rem 1.4rem;
+  color: var(--paint); background: var(--sign-green);
+  border-radius: 0.8rem;
+  outline: 3px solid var(--paint); outline-offset: -8px;
+}
+.sign h1 { font-size: clamp(1.5rem, 1rem + 2.4vw, 2.5rem); font-weight: 750; line-height: 1.2; letter-spacing: -0.01em; }
+.sign-side { display: flex; flex-wrap: wrap; align-items: center; gap: 0.2rem 1.25rem; }
+.sign-time { font-size: 1.125rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+.languages { display: flex; border: 2px solid var(--paint); border-radius: 0.45rem; }
+.languages button {
+  min-width: 2.75rem; min-height: 2.5rem; padding: 0.15rem 0.6rem 0; border: 0; border-radius: 0.25rem;
+  color: var(--paint); background: none; font: inherit; font-size: 1rem; font-weight: 700; cursor: pointer;
+}
+.languages button[aria-pressed="true"] { color: var(--sign-green); background: var(--paint); }
+.languages button:focus-visible { outline: 3px solid #ffd23f; outline-offset: 2px; }
+
+.stage { position: relative; margin-top: 0.6rem; aspect-ratio: 16 / 9; background: var(--asphalt); border-radius: 0.25rem; overflow: hidden; }
+.stage video, .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.notice { position: absolute; left: 50%; top: 50%; translate: -50% -50%; padding: 0.55rem 1rem 0.4rem; color: var(--asphalt); background: var(--paint); border-radius: 0.25rem; font-weight: 600; text-align: center; }
+.notice:empty { display: none; }
+
+.readout { display: flex; flex-wrap: wrap; gap: 0.5rem 3rem; padding: 0.9rem 0.25rem 1.6rem; }
+.readout div { display: flex; flex-direction: column-reverse; }
+.readout dt { color: var(--asphalt-soft); font-size: 0.9375rem; }
+.readout dd { font-size: 1.5rem; font-weight: 700; line-height: 1.25; font-variant-numeric: tabular-nums; }
+
+.about { max-width: 42rem; padding: 0 0.25rem; }
+.about h2 { font-size: 1.1875rem; font-weight: 700; }
+.about p { margin-top: 0.5rem; }
+a { color: var(--sign-green); font-weight: 600; text-underline-offset: 0.15em; }
+a:focus-visible { outline: 3px solid var(--sign-green); outline-offset: 3px; }

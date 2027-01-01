@@ -1,0 +1,46 @@
+<!doctype html>
+<!-- Level 3 · Aware. The words are in i18n.js: app.js puts them where a data-text key is. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Live traffic, tracked by a small model</title>
+    <link rel="icon" href="/favicon.svg" />
+    <link rel="stylesheet" href="/style.css" />
+    <script src="/hls.light.min.js" defer></script>
+    <script src="/app.js" type="module"></script>
+  </head>
+  <body>
+    <main>
+      <header class="sign">
+        <h1 id="camera-name" data-text="heading"></h1>
+        <div class="sign-side">
+          <p id="local-time" class="sign-time"></p>
+          <div class="languages" role="group" aria-label="Language / 言語">
+            <button type="button" data-language="en" aria-label="EN, English">EN</button>
+            <button type="button" data-language="ja" aria-label="JP, 日本語" lang="ja">JP</button>
+          </div>
+        </div>
+      </header>
+
+      <div class="stage">
+        <video id="video" muted autoplay playsinline></video>
+        <canvas id="overlay" aria-hidden="true"></canvas>
+        <p id="notice" class="notice" role="status" data-text="connecting"></p>
+      </div>
+
+      <dl class="readout">
+        <div><dt data-text="inView"></dt><dd id="count">0</dd></div>
+        <div><dt data-text="rate"></dt><dd id="rate">0</dd></div>
+        <div><dt data-text="model"></dt><dd id="model" data-text="waiting"></dd></div>
+      </dl>
+
+      <section class="about">
+        <h2 data-text="aboutHeading"></h2>
+        <p data-text="aboutCamera"></p>
+        <p data-text="aboutVideo"></p>
+        <p><a href="https://github.com/JiroMizuno/mlops-caltrans" data-text="repoLink"></a></p>
+      </section>
+    </main>
+  </body>
+</html>

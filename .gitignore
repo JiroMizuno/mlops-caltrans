@@ -41,5 +41,6 @@ bench_out/
 # Downloads
 *.zip
 
-
+services/web/src/web/static/hls.light.min.js
+services/web/src/web/static/*.woff2
 *.patch
