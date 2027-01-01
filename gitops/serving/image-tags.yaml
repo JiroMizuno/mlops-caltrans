@@ -1,4 +1,4 @@
-# Which build of each of our own images runs. Later, ci.yml changes this file through a PR.
+# Which build of each of our own images runs. ci.yml changes the tags through a PR (ADR-014).
 # DECISION: name and tag only, never the full address, because an ECR address contains the
 # AWS account ID. The registry part is added inside the cluster (gitops/apps/serving.yaml).
 images:

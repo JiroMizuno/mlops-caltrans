@@ -1,6 +1,7 @@
 # Level 2 · Fluent
-# Tests and builds every service on a pull request. On main it also pushes the arm64 image
-# to ECR as sha-<git sha>. It never deploys: ArgoCD pulls (ADR-013).
+# Tests every service, and builds an arm64 image of each one whose code differs from what runs.
+# On main it also pushes those images to ECR as sha-<git sha> and opens the pull request that
+# changes their tags (ADR-014). It never touches the cluster: ArgoCD pulls (ADR-013).
 name: ci
 
 on:
@@ -18,12 +19,42 @@ on:
 permissions:
   contents: read
 
+# DECISION: one run at a time on main, so two merges in a row can't deploy in the wrong order.
+# GitHub keeps only the newest waiting run. That loses nothing, because the plan job compares
+# with what is deployed, not with the previous commit.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }} # a new push makes the old run pointless
+
 env:
   AWS_REGION: ap-northeast-1
   PROJECT: traffic-mlops
   PYTHON_VERSION: "3.11" # same as services/*/Dockerfile
 
 jobs:
+  # Which services need a new image? Every later job uses this one answer.
+  plan:
+    name: plan
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 5
+    outputs:
+      services: ${{ steps.compare.outputs.services }} # JSON, for example ["web"]
+    steps:
+      # DECISION: actions are pinned to a commit. A tag can be moved to malicious code.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0 # the deployed commit can be far back in the history
+      - name: Compare every service with what is deployed
+        id: compare
+        env:
+          # A pull request counts with its own tags. On main the newest ones count, which
+          # can be newer than this commit if another deploy has just finished.
+          TAGS_FROM: ${{ github.event_name == 'pull_request' && 'HEAD' || 'origin/main' }}
+        run: |
+          services=$(python3 scripts/deploy/image_tags.py plan --commit HEAD --tags-from "$TAGS_FROM")
+          echo "services=${services}" | tee -a "$GITHUB_OUTPUT"
+
   test:
     name: test (${{ matrix.service }})
     # DECISION: a native arm64 runner, free for public repos. Emulating arm64 on x86 is
@@ -36,7 +67,6 @@ jobs:
     env:
       SERVICE: ${{ matrix.service }}
     steps:
-      # DECISION: actions are pinned to a commit. A tag can be moved to malicious code.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -58,7 +88,7 @@ jobs:
 
   image:
     name: image (${{ matrix.service }})
-    needs: test
+    needs: [plan, test]
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 20
     permissions:
@@ -70,14 +100,22 @@ jobs:
     env:
       SERVICE: ${{ matrix.service }}
       TAG: sha-${{ github.sha }} # the ECR cleanup rule only counts sha-* tags
+      # DECISION: skip steps, not the job. The job is a required check, so it has to report.
+      WANTED: ${{ contains(fromJSON(needs.plan.outputs.services), matrix.service) }}
     steps:
+      - name: Nothing to build
+        if: env.WANTED == 'false'
+        run: echo "The deployed ${SERVICE} image already has this code"
+
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: env.WANTED == 'true'
         with:
           persist-credentials: false
 
       # DECISION: plain docker commands, no build or login actions. Fewer outside actions
       # run next to the AWS login, and every line also works on the laptop.
       - name: Build
+        if: env.WANTED == 'true'
         run: |
           docker build \
             --platform linux/arm64 \
@@ -91,14 +129,14 @@ jobs:
       # Everything below runs on main only. The role's trust policy enforces the same rule,
       # so removing these conditions in a pull request gains nothing.
       - name: Get AWS credentials
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' && env.WANTED == 'true'
         uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
         with:
           role-to-assume: arn:aws:iam::${{ secrets.AWS_ACCOUNT_ID }}:role/${{ env.PROJECT }}-ci
           aws-region: ${{ env.AWS_REGION }}
 
       - name: Push to ECR
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' && env.WANTED == 'true'
         env:
           # DECISION: a secret, although an account ID isn't one. Logs of a public repo are
           # public, and GitHub masks only secrets.
@@ -118,3 +156,42 @@ jobs:
           aws ecr get-login-password | docker login --username AWS --password-stdin "$REGISTRY"
           docker tag "${SERVICE}:${TAG}" "${REGISTRY}/${repository}:${TAG}"
           docker push "${REGISTRY}/${repository}:${TAG}"
+
+  # DECISION: a separate job. The image job holds an AWS login and can't write to Git; this
+  # one can open pull requests and has no AWS login.
+  deploy:
+    name: deploy
+    needs: [plan, image]
+    if: github.ref == 'refs/heads/main' && needs.plan.outputs.services != '[]'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 20 # longer than WAIT_MINUTES in deploy_pr.py
+    # Only jobs on main can read this environment, so no pull request ever sees the key.
+    environment:
+      name: deploy
+      deployment: false # GitHub would report "deployed" before ArgoCD has done anything
+    steps:
+      # DECISION: a GitHub App, not GITHUB_TOKEN. Checks on a pull request opened with
+      # GITHUB_TOKEN wait until a person approves them. This token ends with the job.
+      - name: Get a token for the bot
+        id: bot
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        with:
+          client-id: ${{ vars.DEPLOY_APP_CLIENT_ID }}
+          private-key: ${{ secrets.DEPLOY_APP_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main # the newest main, so the change goes on top of it
+          fetch-depth: 0
+          token: ${{ steps.bot.outputs.token }} # git push uses it too
+      - name: Write the new tags
+        env:
+          SERVICES: ${{ needs.plan.outputs.services }}
+        run: python3 scripts/deploy/image_tags.py write --commit "$GITHUB_SHA" --services "$SERVICES"
+      - name: Merge them through a pull request
+        env:
+          GH_TOKEN: ${{ steps.bot.outputs.token }}
+          BOT_NAME: ${{ steps.bot.outputs.app-slug }}
+          BUILT_COMMIT: ${{ github.sha }}
+        run: python3 scripts/deploy/deploy_pr.py
