@@ -26,7 +26,7 @@ from trafficml.hls import (
     server_addresses,
 )
 
-ATTEMPTS = 3  # per server
+ATTEMPTS = 20  # per server; a working one can refuse four of five connections
 FIRST_FRAME_ONLY = 10**6  # a stride so long that only frame 0 is left
 MAX_DIFFERENCE = 2.0  # mean difference in brightness (0-255) between two copies of a frame
 
@@ -61,10 +61,12 @@ def visit(url: str, address: str) -> tuple[dict[int, np.ndarray], bool]:
                     video = fetch(http, segment.url).content
                     _, frames[segment.seq] = next(decode_frames(video, FIRST_FRAME_ONLY))
                 return frames, "Access-Control-Allow-Origin" in response.headers
+        except requests.ConnectionError:
+            raise  # nobody answers there, so more tries won't help
         except requests.RequestException:
             if attempt == ATTEMPTS:
                 raise
-            time.sleep(1)
+            time.sleep(0.5)
     raise AssertionError("unreachable")
 
 

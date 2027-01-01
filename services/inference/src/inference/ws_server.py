@@ -9,7 +9,7 @@ import asyncio
 import json
 import logging
 from collections import deque
-from collections.abc import AsyncIterator, Callable
+from collections.abc import AsyncGenerator, Callable
 from contextlib import asynccontextmanager
 from typing import Any
 
@@ -73,7 +73,7 @@ class Hub:
 
 def create_app(hub: Hub, cam_id: str, start_worker: Callable[[], None], is_alive: Callable[[], bool]) -> FastAPI:
     @asynccontextmanager
-    async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    async def lifespan(_: FastAPI) -> AsyncGenerator[None, None]:
         hub.loop = asyncio.get_running_loop()
         start_worker()  # only now, because publish() needs the event loop
         yield
