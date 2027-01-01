@@ -10,4 +10,4 @@ images:
     tag: sha-92fde57efcccba467a99d40ceb38bd32848c2a18
   web:
     repository: traffic-mlops/web
-    tag: sha-92fde57efcccba467a99d40ceb38bd32848c2a18
+    tag: sha-f0055bcc5fba8de09ad7b23b7323c66ea3f8bf0e
