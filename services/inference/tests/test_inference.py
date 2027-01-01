@@ -9,7 +9,7 @@ import pytest
 from fastapi.testclient import TestClient
 from starlette.websockets import WebSocketDisconnect
 
-from inference.detector import Detections, postprocess, preprocess
+from inference.detector import Detections, one_per_vehicle, postprocess, preprocess
 from inference.tracker import VehicleTracker
 from inference.ws_server import Hub, create_app
 
@@ -30,6 +30,13 @@ def test_box_survives_the_letterbox() -> None:
     rows = np.array([[*in_model, 0.8, CAR], [*in_model, 0.9, PERSON], [*in_model, 0.05, CAR]], dtype=np.float32)
     found = postprocess(rows, letterbox, image.shape)
     assert found.boxes.tolist() == [[200, 100, 400, 200]]  # the person and the weak one are gone
+
+
+def test_one_vehicle_keeps_only_its_best_box() -> None:
+    truck, same_truck_as_car = [100, 100, 200, 180], [102, 98, 201, 182]
+    car_next_to_it = [190, 100, 290, 180]  # overlaps the truck a little, but is another vehicle
+    boxes = np.array([same_truck_as_car, truck, car_next_to_it], dtype=float)
+    assert one_per_vehicle(boxes, np.array([0.12, 0.35, 0.3])) == [1, 2]
 
 
 def test_a_moving_car_keeps_its_id_and_survives_a_weak_frame() -> None:

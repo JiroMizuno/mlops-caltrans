@@ -11,6 +11,7 @@ VEHICLE_CLASSES = {2: "car", 3: "motorcycle", 5: "bus", 7: "truck"}  # COCO numb
 # DECISION: 0.1, far below what we would show. The tracker uses weak detections to keep a
 # vehicle's ID when it is half hidden. The tracker decides what is shown, not this number.
 MIN_CONFIDENCE = 0.1
+SAME_VEHICLE_OVERLAP = 0.5  # boxes that overlap this much (IoU) are on the same vehicle
 PAD_VALUE = 114  # the grey that YOLO was trained with
 NMS_FREE_COLUMNS = 6  # x1, y1, x2, y2, confidence, class
 
@@ -72,13 +73,37 @@ def preprocess(image: np.ndarray, height: int, width: int) -> tuple[np.ndarray, 
 
 
 def postprocess(rows: np.ndarray, letterbox: Letterbox, image_shape: tuple[int, ...]) -> Detections:
-    """Keep vehicles and undo the letterbox. There is no NMS step: YOLO26's head already
-    returns one row per object.
-    """
+    """Keep vehicles, undo the letterbox, and leave one box per vehicle."""
     is_vehicle = np.isin(rows[:, 5], list(VEHICLE_CLASSES))
     rows = rows[is_vehicle & (rows[:, 4] >= MIN_CONFIDENCE)]
 
     height, width = image_shape[:2]
     boxes = (rows[:, :4] - [letterbox.left, letterbox.top] * 2) / letterbox.scale
     boxes = boxes.clip(min=0, max=[width, height] * 2)
-    return Detections(boxes, rows[:, 4], rows[:, 5].astype(int))
+    keep = one_per_vehicle(boxes, rows[:, 4])
+    return Detections(boxes[keep], rows[keep, 4], rows[keep, 5].astype(int))
+
+
+def one_per_vehicle(boxes: np.ndarray, confidences: np.ndarray) -> list[int]:
+    """Return the rows to keep: of boxes on the same vehicle, only the most certain one.
+
+    DECISION: YOLO26 is trained to need no such step (NMS), but at our low confidence limit it
+    still gives some vehicles two boxes, and each would get its own ID. The class is ignored
+    on purpose, because a weak "car" on top of a "truck" is the same vehicle.
+    """
+    keep: list[int] = []
+    for row in np.argsort(-confidences).tolist():
+        if all(overlap(boxes[row], boxes[kept]) < SAME_VEHICLE_OVERLAP for kept in keep):
+            keep.append(row)
+    return keep
+
+
+def overlap(a: np.ndarray, b: np.ndarray) -> float:
+    """Shared area divided by the area of both together (IoU): 0 is apart, 1 is identical."""
+    shared_w = min(a[2], b[2]) - max(a[0], b[0])
+    shared_h = min(a[3], b[3]) - max(a[1], b[1])
+    if shared_w <= 0 or shared_h <= 0:
+        return 0.0
+    shared = shared_w * shared_h
+    area_a, area_b = (a[2] - a[0]) * (a[3] - a[1]), (b[2] - b[0]) * (b[3] - b[1])
+    return float(shared / (area_a + area_b - shared))
