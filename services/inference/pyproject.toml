@@ -1,0 +1,26 @@
+# Level 3 · Aware
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "traffic-inference"
+version = "0.1.0"
+description = "Detects and tracks vehicles on one live camera and sends the boxes to browsers"
+requires-python = ">=3.11"
+# trafficml[hls,model] is needed too, from libs/trafficml in this repo.
+# DECISION: it isn't listed here. pip would look for that name on PyPI, where anyone could
+# register it. The Dockerfile and ci.yml install it by path instead.
+dependencies = [
+    "fastapi>=0.115",
+    "numpy>=2",
+    "onnxruntime==1.32.0", # the version benchmarked in ADR-002
+    "opencv-python-headless>=4.10",
+    "supervision>=0.31",
+    "trackers==2.7.2", # pinned: a new version can change which vehicle keeps which ID
+    "uvicorn>=0.30",
+    "websockets>=13",
+]
+
+[project.optional-dependencies]
+dev = ["httpx", "pytest>=8"]
