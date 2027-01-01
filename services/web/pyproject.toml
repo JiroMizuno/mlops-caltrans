@@ -1,0 +1,21 @@
+# Level 3 · Aware
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "traffic-web"
+version = "0.1.0"
+description = "The public page: live video from Caltrans with our boxes drawn on top"
+requires-python = ">=3.11"
+# trafficml is needed too. See services/inference/pyproject.toml for why it isn't listed.
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn>=0.30",
+]
+
+[project.optional-dependencies]
+dev = ["httpx2", "pytest>=8"]
+
+[tool.setuptools.package-data]
+web = ["static/*"]
