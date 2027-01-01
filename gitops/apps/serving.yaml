@@ -19,8 +19,9 @@ spec:
           - clusters: {} # reads the in-cluster Secret, including its annotations
           - list:
               elements:
-                - service: harvester # step 8 adds inference and web
-
+                - service: harvester
+                - service: inference
+                - service: web
   template:
     metadata:
       name: "{{ .service }}"
@@ -34,7 +35,7 @@ spec:
           releaseName: "{{ .service }}"
           valueFiles: # a leading slash means "from the root of the repo"
             - /gitops/serving/image-tags.yaml
-            - "/gitops/serving/{{ .service }}/values.yaml"
+            - /gitops/serving/model-version.yaml # only services with usesModel read it            - "/gitops/serving/{{ .service }}/values.yaml"
           parameters:
             - name: registry
               value: '{{ index .metadata.annotations "traffic-mlops/ecr-registry" }}'

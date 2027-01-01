@@ -5,3 +5,9 @@ images:
   harvester:
     repository: traffic-mlops/harvester
     tag: sha-4bc539417d1ded7a811ab8858341394290c9db3c
+  inference:
+    repository: traffic-mlops/inference
+    tag: sha-92fde57efcccba467a99d40ceb38bd32848c2a18
+  web:
+    repository: traffic-mlops/web
+    tag: sha-92fde57efcccba467a99d40ceb38bd32848c2a18
