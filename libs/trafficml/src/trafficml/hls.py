@@ -27,9 +27,13 @@ log = logging.getLogger(__name__)
 
 USER_AGENT = "traffic-mlops/0.1 (+https://github.com/JiroMizuno/mlops-caltrans)"
 TIMEOUT_S = (5, 10)  # connect, read
-RETRY_PAUSE_S = 2  # short, because the next try goes to another server
-OUTAGE_AFTER = 10  # failures in a row before we call it an outage
+# DECISION: many quick tries. On Jan 1, 2027 Caltrans' working servers refused about four of
+# five new connections, so several failures in a row are normal. Visitors watch about 39 s
+# behind the live end, so a few seconds of retrying cost nothing.
+RETRY_PAUSE_S = 0.5
+OUTAGE_AFTER = 30  # failures in a row before we call it an outage and slow down
 OUTAGE_PAUSE_S = 10
+SKIP_UNREACHABLE_S = 300  # leave out a server that doesn't even accept a connection
 STALE_AFTER_S = 60  # a playlist that stops moving for this long counts as a failure
 RESTART_MARGIN = 10  # numbers that fall back further than this mean the stream restarted
 
@@ -63,7 +67,8 @@ class HlsReader:
     def __init__(self, url: str) -> None:
         self.url = url
         self.last_seq: int | None = None
-        self.server = 0  # position in the list of servers; moves on after every failure
+        self.turn = 0  # whose turn it is in the list of servers; moves on after every failure
+        self.skip_until: dict[str, float] = {}  # server address -> when to try it again
         self.last_new = time.monotonic()  # when the last new segment arrived
         self.last_active = time.monotonic()  # proof of life for the health check
 
@@ -75,29 +80,41 @@ class HlsReader:
         while True:
             address = "unknown server"
             try:
-                servers = server_addresses(self.url)
-                address = servers[self.server % len(servers)]
+                address = self._next_server()
                 for clip in self._follow_one_server(address):
                     failures = 0
                     yield clip
             except (requests.RequestException, StreamError) as error:
                 failures += 1
-                self.server += 1
+                self.turn += 1
                 pause = RETRY_PAUSE_S if failures < OUTAGE_AFTER else OUTAGE_PAUSE_S
-                log.warning("stream failed on %s, retry %d in %d s: %s", address, failures, pause, describe(error))
+                log.warning("stream failed on %s, retry %d in %.1f s: %s", address, failures, pause, describe(error))
                 self.last_active = time.monotonic()
                 time.sleep(pause)
+
+    def _next_server(self) -> str:
+        """Servers take turns. Those that couldn't be reached lately are left out, unless
+        that would leave none.
+        """
+        servers = server_addresses(self.url)
+        now = time.monotonic()
+        reachable = [address for address in servers if self.skip_until.get(address, 0) <= now]
+        candidates = reachable or servers
+        return candidates[self.turn % len(candidates)]
 
     def _follow_one_server(self, address: str) -> Iterator[Clip]:
         """Poll the playlist and download what is new, until something fails.
 
         DECISION: any failure ends the connection, and the next try goes to the next server.
-        Several servers answer for Caltrans' one hostname, and some refuse with a 403.
-        A new connection alone isn't enough: DNS answers are cached for minutes, so it can
-        reach the same refusing server again and again.
+        Four servers answer for Caltrans' one hostname. Some can be down, and the others
+        refuse many connections with a 403. Once a connection works, we stay on it.
         """
         with open_session(self.url, address) as http:
-            playlist_url = resolve_media_playlist(http, self.url)
+            try:
+                playlist_url = resolve_media_playlist(http, self.url)
+            except requests.ConnectionError:  # not even a refusal: nobody answers there
+                self.skip_until[address] = time.monotonic() + SKIP_UNREACHABLE_S
+                raise
             log.info("reading from server %s", address)
             while True:
                 loaded_at = self.last_active = time.monotonic()

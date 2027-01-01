@@ -20,7 +20,7 @@ export const TEXT = {
     rate: "Frames checked per second",
     model: "Model",
     waiting: "waiting",
-    aboutHeading: "What you are looking at",
+    aboutHeading: "(LIVE) Caltrans Model Inference",
     aboutCamera:
       "A public Caltrans camera, about half a minute behind real time. A small detection model on one ARM server " +
       "finds the vehicles and follows them from frame to frame. A box keeps its number for as long as the tracker " +
@@ -44,7 +44,7 @@ export const TEXT = {
     rate: "1秒あたりの検出フレーム数",
     model: "モデル",
     waiting: "待機中",
-    aboutHeading: "このページについて",
+    aboutHeading: "（ライブ）カリフォルニア州交通局カメラ検知",
     aboutCamera:
       "カリフォルニア州交通局（Caltrans）が公開している道路カメラの映像です。実際より30秒ほど遅れて表示されます。" +
       "1台のARMサーバーで動く小型の検出モデルが車両を見つけ、フレームごとに追跡します。" +

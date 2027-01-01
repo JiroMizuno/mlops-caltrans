@@ -103,6 +103,15 @@ def test_every_failure_moves_on_to_the_next_server(monkeypatch: pytest.MonkeyPat
     assert tried[3:] == ["10.0.0.1", "10.0.0.2", "10.0.0.3"]
 
 
+def test_unreachable_servers_are_left_out(monkeypatch: pytest.MonkeyPatch) -> None:
+    reader = HlsReader(URL)
+    monkeypatch.setattr(hls, "server_addresses", lambda _: ["10.0.0.1", "10.0.0.2", "10.0.0.3"])
+    reader.skip_until = {"10.0.0.1": float("inf"), "10.0.0.2": float("inf")}
+    assert reader._next_server() == "10.0.0.3"
+    reader.skip_until["10.0.0.3"] = float("inf")
+    assert reader._next_server() == "10.0.0.1"  # all look dead: better to try than to give up
+
+
 def test_requests_go_to_the_chosen_server_under_the_real_name(monkeypatch: pytest.MonkeyPatch) -> None:
     sent: list[requests.PreparedRequest] = []
 
