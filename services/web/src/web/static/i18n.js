@@ -26,6 +26,7 @@ export const TEXT = {
       "finds the vehicles and follows them from frame to frame. A box keeps its number for as long as the tracker " +
       "is sure that it's the same vehicle.",
     aboutVideo: "Your browser gets the video straight from Caltrans. This site sends only the boxes.",
+    aboutOwner: "A personal project. Caltrans doesn't run it and isn't affiliated with it.",
     repoLink: "GitHub repo link",
   },
   ja: {
@@ -50,6 +51,7 @@ export const TEXT = {
       "1台のARMサーバーで動く小型の検出モデルが車両を見つけ、フレームごとに追跡します。" +
       "同じ車両と判断できる間は、枠の番号は変わりません。",
     aboutVideo: "映像はCaltransからブラウザーに直接届きます。このサイトが送るのは枠の情報だけです。",
+    aboutOwner: "個人プロジェクトです。Caltransが運営するものではなく、提携関係もありません。",
     repoLink: "GitHubリポジトリ",
   },
 };
