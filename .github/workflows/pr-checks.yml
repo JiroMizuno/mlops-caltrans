@@ -1,6 +1,7 @@
 # Level 1 · Own it
-# Rules a pull request must pass before it can reach main. First rule: no AWS account ID.
-# The model card, ONNX hash, signature and diff-scope checks join when promotion exists.
+# Rules a pull request must pass before it can reach main: no AWS account ID, bots stay in
+# their lane, and gitops/ still renders. The model card, ONNX hash and signature checks join
+# when promotion exists.
 name: pr-checks
 
 # DECISION: no path filter. A required check that a filter skips stays "Pending" forever
@@ -22,3 +23,54 @@ jobs:
           persist-credentials: false
       - name: Search every tracked file
         run: python3 scripts/checks/no_account_id.py
+
+  # Bots merge without a person looking, so what they may change is fixed here. A new model is
+  # not on the list: it gets its own rule together with the promotion gates.
+  bot-scope:
+    name: bot scope
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 2 # the merge commit and its first parent, main
+      # DECISION: written here and not in scripts/. A pull request is checked with its own
+      # version of every file, so a bot could edit a script. It can't edit a workflow: GitHub
+      # refuses that push, because our App has no "workflows" permission.
+      - name: A bot may change the image tags and nothing else
+        env:
+          ALLOWED: gitops/serving/image-tags.yaml
+          AUTHOR: ${{ github.event.pull_request.user.type }} # who opened it: User or Bot
+          SENDER: ${{ github.event.sender.type }} # who pushed last
+        run: |
+          if [[ "$AUTHOR" != "Bot" && "$SENDER" != "Bot" ]]; then
+            echo "OK: this pull request comes from a person"
+            exit 0
+          fi
+          changed=$(git diff --name-only --no-renames HEAD^1 HEAD)
+          if [[ "$changed" != "$ALLOWED" ]]; then
+            echo "FAILED: a bot may only change ${ALLOWED}, but this changes:"
+            echo "$changed"
+            exit 1
+          fi
+          echo "OK: only ${ALLOWED} changed"
+
+  gitops:
+    name: gitops
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0 # to check that a tag is a commit on main
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+      - name: Install the tools
+        run: pip install pyyaml==6.0.5 pytest==9.2.0
+      - name: Test the deploy scripts
+        run: pytest scripts/deploy
+      - name: Render every service the way ArgoCD will
+        run: python3 scripts/checks/render_apps.py
