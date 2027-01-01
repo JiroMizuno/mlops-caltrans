@@ -6,7 +6,7 @@ This project finds and follows vehicles on a public highway camera in California
 
 **Live demo:** [traffic.jmizuno.com](https://traffic.jmizuno.com)
 
-[![The demo page: a rainy intersection at night, with numbered boxes around three cars](docs/images/demo.png)](https://traffic.jmizuno.com)
+[![The demo page: a rainy intersection at night, with numbered boxes around three cars](docs/images/demo.jpg)](https://traffic.jmizuno.com)
 
 The camera is near Los Angeles, so during the afternoon in Japan you'll see night traffic.
 

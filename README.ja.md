@@ -6,7 +6,7 @@
 
 **デモ：** [traffic.jmizuno.com](https://traffic.jmizuno.com)
 
-[![デモページの画面。雨の夜の交差点で、3台の車に番号付きの枠が表示されている](docs/images/demo.png)](https://traffic.jmizuno.com)
+[![デモページの画面。雨の夜の交差点で、3台の車に番号付きの枠が表示されている](docs/images/demo.jpg)](https://traffic.jmizuno.com)
 
 カメラはロサンゼルス近郊にあるため、日本の午後に開くと夜の映像が表示されます。
 
