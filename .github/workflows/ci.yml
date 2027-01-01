@@ -8,7 +8,7 @@ on:
     branches: [main]
     paths:
       - "services/**"
-      - "libs/**" # shared code, from step 8 on
+      - "libs/**" # shared code
       - ".dockerignore"
       - ".github/workflows/ci.yml"
   pull_request:
@@ -32,7 +32,7 @@ jobs:
     timeout-minutes: 10
     strategy:
       matrix:
-        service: [harvester] # add a new service here and in the image job
+        service: [harvester, inference, web] # add a new service here and in the image job
     env:
       SERVICE: ${{ matrix.service }}
     steps:
@@ -43,10 +43,18 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ env.PYTHON_VERSION }}
-      - name: Install the service
-        run: pip install -e "services/${SERVICE}[dev]"
-      - name: Run its tests
-        run: pytest "services/${SERVICE}/tests"
+      # The shared library is installed by path, never by name. On PyPI, anyone could
+      # register that name.
+      - name: Install the service and the shared library
+        run: |
+          pip install -e "libs/trafficml[hls,model,dev]" -e "services/${SERVICE}[dev]"
+          # Same swap as in services/inference/Dockerfile, so tests use the OpenCV that ships.
+          if pip show --quiet opencv-python; then
+            pip uninstall --yes opencv-python opencv-python-headless
+            pip install "opencv-python-headless>=4.10"
+          fi
+      - name: Run the tests
+        run: pytest libs/trafficml/tests "services/${SERVICE}/tests"
 
   image:
     name: image (${{ matrix.service }})
@@ -58,7 +66,7 @@ jobs:
       id-token: write # lets the job ask GitHub for the token that AWS checks
     strategy:
       matrix:
-        service: [harvester]
+        service: [harvester, inference, web]
     env:
       SERVICE: ${{ matrix.service }}
       TAG: sha-${{ github.sha }} # the ECR cleanup rule only counts sha-* tags
