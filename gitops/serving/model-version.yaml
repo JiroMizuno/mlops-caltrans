@@ -1,0 +1,9 @@
+# Level 1 · Own it
+# Which model the site serves. A promotion changes this file and nothing else, and undoing
+# one is a git revert. The worker refuses to start if the file in S3 has another sha256.
+# DECISION: nested under "model", unlike the flat example in plan section 4.4. Helm merges
+# all value files into one list of names, and a bare "version" there could mean anything.
+model:
+  version: v0000-baseline # pretrained YOLO26n, not trained on our data
+  onnx: s3://traffic-mlops-artifacts-79f6e45f/models/candidates/v0000-baseline/model.onnx
+  sha256: "ae918df73cad2117d080319c775465ca4e62d24de129e772a5664e74cf361ad1"

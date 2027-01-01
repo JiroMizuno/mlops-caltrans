@@ -1,0 +1,11 @@
+# The public page.
+
+port: 8000
+nodeRole: control # stays up when the spot server is replaced; this role may pull the image
+
+env:
+  CAMERA_ID: d7-220 # must be the same camera as in ../inference/values.yaml
+
+resources:
+  requests: { cpu: 10m, memory: 64Mi }
+  limits: { memory: 192Mi }

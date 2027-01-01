@@ -10,7 +10,15 @@ scratchDir: "" # one writable folder, if the image needs it
 runAsUser: 10001 # the user our Dockerfiles create
 resources: {}
 
-# CronJob settings. Step 8 adds a Deployment for services that run all the time.
+# A service sets either a port (runs all the time) or a schedule (CronJob).
+port: 0
+
+# Set usesModel to pass the approved model on as MODEL_* variables. The values themselves
+# come from gitops/serving/model-version.yaml.
+usesModel: false
+model: {}
+
+# CronJob settings.
 schedule: ""
 suspend: false
 maxRunSeconds: 480

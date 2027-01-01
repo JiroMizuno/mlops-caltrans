@@ -1,0 +1,15 @@
+{{- /* Level 2 · Fluent */ -}}
+{{- /* A fixed address inside the cluster, http://<name>.serving, that follows the pod wherever
+       it runs. The Cloudflare Tunnel sends visitors here. */ -}}
+{{- if .Values.port }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Release.Name }}
+  labels: {{- include "service.labels" . | nindent 4 }}
+spec:
+  selector:
+    app.kubernetes.io/name: {{ .Release.Name }}
+  ports:
+    - { name: http, port: 80, targetPort: http }
+{{- end }}

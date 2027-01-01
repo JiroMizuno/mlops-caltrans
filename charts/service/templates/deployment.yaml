@@ -1,0 +1,91 @@
+{{- /* Level 2 · Fluent */ -}}
+{{- /* For services that run all the time: inference and web. The harvester sets a schedule
+       instead of a port and gets cronjob.yaml. */ -}}
+{{- if .Values.port }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}
+  labels: {{- include "service.labels" . | nindent 4 }}
+spec:
+  replicas: 1
+  revisionHistoryLimit: 3
+  strategy:
+    # The old pod keeps serving until the new one answers its health check. A model that fails
+    # its checksum therefore never takes the site down.
+    rollingUpdate: { maxSurge: 1, maxUnavailable: 0 }
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: {{ .Release.Name }}
+  template:
+    metadata:
+      labels: {{- include "service.labels" . | nindent 8 }}
+    spec:
+      # Our services never call the Kubernetes API, so they get no login for it.
+      automountServiceAccountToken: false
+      # DECISION: off, because Kubernetes would add variables such as WEB_PORT to every pod in
+      # the namespace, and a service could mistake one for its own setting.
+      enableServiceLinks: false
+      nodeSelector:
+        node-role: {{ required "nodeRole is required" .Values.nodeRole }}
+      # DECISION: move on 30 seconds after a node dies, not after the default 5 minutes. Spot
+      # servers disappear regularly, and these pods hold no data worth waiting for.
+      tolerations:
+        {{- range list "not-ready" "unreachable" }}
+        - key: node.kubernetes.io/{{ . }}
+          operator: Exists
+          effect: NoExecute
+          tolerationSeconds: 30
+        {{- end }}
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: {{ .Values.runAsUser }}
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: {{ .Release.Name }}
+          image: {{ include "service.image" . | quote }}
+          env:
+            - name: PORT
+              value: {{ .Values.port | quote }}
+            {{- if .Values.usesModel }}
+            - name: MODEL_VERSION
+              value: {{ required "model.version is missing" .Values.model.version | quote }}
+            - name: MODEL_URI
+              value: {{ required "model.onnx is missing" .Values.model.onnx | quote }}
+            - name: MODEL_SHA256
+              value: {{ required "model.sha256 is missing" .Values.model.sha256 | quote }}
+            {{- end }}
+            {{- range $name, $value := .Values.env }}
+            - name: {{ $name }}
+              value: {{ $value | quote }}
+            {{- end }}
+          ports:
+            - { name: http, containerPort: {{ .Values.port }} }
+          # Loading the model takes a few seconds. The other two checks wait for this one.
+          startupProbe:
+            httpGet: { path: /healthz, port: http }
+            periodSeconds: 2
+            failureThreshold: 30
+          readinessProbe:
+            httpGet: { path: /healthz, port: http }
+            timeoutSeconds: 3
+          livenessProbe:
+            httpGet: { path: /healthz, port: http }
+            periodSeconds: 20
+            timeoutSeconds: 5
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: [ALL] }
+          resources: {{- toYaml .Values.resources | nindent 12 }}
+          {{- with .Values.scratchDir }}
+          volumeMounts:
+            - name: scratch
+              mountPath: {{ . }}
+          {{- end }}
+      {{- if .Values.scratchDir }}
+      volumes:
+        - name: scratch
+          emptyDir: { sizeLimit: 64Mi }
+      {{- end }}
+{{- end }}

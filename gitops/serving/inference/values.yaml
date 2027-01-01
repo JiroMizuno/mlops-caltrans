@@ -1,0 +1,18 @@
+# The inference worker: reads one camera and sends boxes to browsers.
+
+port: 8000
+nodeRole: inference # the only node whose IAM role may pull this image and read models
+usesModel: true
+
+env:
+  CAMERA_ID: d7-220 # must be the same camera as in ../web/values.yaml
+  AWS_DEFAULT_REGION: ap-northeast-1
+
+# Everything else is read-only. The tracking library stops at start-up without a temp folder.
+scratchDir: /tmp
+
+resources:
+  # DECISION: 800m, so that two workers and one harvester run fit on 2 vCPUs. During a rollout
+  # the old and the new worker overlap. No CPU limit: it would only slow frames down.
+  requests: { cpu: 800m, memory: 384Mi }
+  limits: { memory: 1Gi }
