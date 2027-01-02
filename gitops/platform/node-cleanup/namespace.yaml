@@ -1,0 +1,8 @@
+# Level 2 · Fluent
+# Its own namespace, so that no other pod can use the service account that may delete nodes.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: node-cleanup
+  labels:
+    pod-security.kubernetes.io/enforce: restricted

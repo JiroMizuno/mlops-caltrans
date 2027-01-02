@@ -1,0 +1,16 @@
+# Level 2 · Fluent
+# DECISION: Kustomize, because it turns the real .py file into a ConfigMap. The script stays a
+# normal file that can be tested, and a change to it gives the ConfigMap a new name, so the
+# next run can't use an old copy.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - namespace.yaml
+  - rbac.yaml
+  - cronjob.yaml
+
+configMapGenerator:
+  - name: node-cleanup
+    namespace: node-cleanup
+    files: [cleanup.py]

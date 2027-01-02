@@ -1,0 +1,33 @@
+# Level 1 · Own it
+# What the cleanup job may do in the cluster: list nodes and delete them, nothing else.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: node-cleanup
+  namespace: node-cleanup
+---
+# A ClusterRole, because nodes don't belong to a namespace.
+# DECISION: RBAC can't say "only nodes with this label", and the names are random, so this also
+# covers the control node. Only cleanup.py keeps that one safe. An admission policy can enforce
+# it in the cluster; that belongs to the security policies in M3.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: node-cleanup
+rules:
+  - apiGroups: [""]
+    resources: [nodes]
+    verbs: [list, delete]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: node-cleanup
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: node-cleanup
+subjects:
+  - kind: ServiceAccount
+    name: node-cleanup
+    namespace: node-cleanup
