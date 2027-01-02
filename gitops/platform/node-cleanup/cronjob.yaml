@@ -1,0 +1,46 @@
+# Level 2 · Fluent
+# Runs cleanup.py every 10 minutes. The script comes from a ConfigMap (kustomization.yaml).
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: node-cleanup
+  namespace: node-cleanup
+spec:
+  schedule: "*/10 * * * *"
+  concurrencyPolicy: Forbid # safe here: this job doesn't run on the spot node
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 0 # the next run is minutes away
+      activeDeadlineSeconds: 120
+      template:
+        metadata:
+          labels: { app.kubernetes.io/name: node-cleanup }
+        spec:
+          restartPolicy: Never
+          serviceAccountName: node-cleanup
+          # DECISION: on the control node. On the spot node, the job would die together with
+          # the server it has to clean up after.
+          nodeSelector: { node-role: control }
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            seccompProfile: { type: RuntimeDefault }
+          containers:
+            - name: node-cleanup
+              # DECISION: pinned by digest. A tag can be moved, and this pod may delete nodes.
+              image: docker.io/library/python:3.11-slim-trixie@sha256:460ebf263e489b10d56154d7e3f4380623a3dbbb28c1c71d49a0a9766864801d
+              command: [python, /app/cleanup.py]
+              volumeMounts:
+                - { name: script, mountPath: /app, readOnly: true }
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities: { drop: [ALL] }
+              resources:
+                requests: { cpu: 10m, memory: 32Mi }
+                limits: { memory: 96Mi }
+          volumes:
+            - name: script
+              configMap: { name: node-cleanup }

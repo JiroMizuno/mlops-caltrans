@@ -70,7 +70,7 @@ jobs:
           python-version: "3.11"
       - name: Install the tools
         run: pip install pyyaml==6.0.5 pytest==9.2.0
-      - name: Test the deploy scripts
-        run: pytest scripts/deploy
+      - name: Test the deploy and cluster scripts
+        run: pytest scripts/deploy gitops/platform
       - name: Render every service the way ArgoCD will
         run: python3 scripts/checks/render_apps.py
